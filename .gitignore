@@ -65,3 +65,13 @@ logs/
 *.pem
 *.key
 credentials.json
+
+# Local tool configs
+.claude/
+
+# Working notes / drafts
+BUILD_CHECKLIST.txt
+CLAUDE.md
+
+# Binary documents
+*.pdf

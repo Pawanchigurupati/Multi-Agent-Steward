@@ -1,0 +1,125 @@
+# =============================================================================
+# Multi-Agent-Steward — Constitution Default Configuration
+# Per-tenant overrides go in: config/tenants/{tenant_id}.yaml
+# =============================================================================
+
+# --- Change Windows ---
+# Days and hours when deployments are allowed
+change_windows:
+  allowed_days: ["monday", "tuesday", "wednesday", "thursday"]
+  allowed_hours_utc:
+    start: 9    # 09:00 UTC
+    end: 17     # 17:00 UTC
+  # P1 critical fixes bypass change windows
+  p1_bypasses_window: true
+
+# --- Blast Radius Limits ---
+# Maximum number of services an agent can touch per action
+blast_radius:
+  P1: 3   # Critical: can touch up to 3 services
+  P2: 2   # High: up to 2 services
+  P3: 1   # Medium: 1 service only
+  P4: 1   # Low: 1 service only
+
+# --- Approval Requirements ---
+# Which actions require human approval before execution
+approval_matrix:
+  deploy:
+    P1: false   # Auto-approve critical hotfixes (with audit)
+    P2: true    # Requires human approval
+    P3: true
+    P4: true
+  rollback:
+    P1: false   # Auto-approve critical rollbacks
+    P2: false
+    P3: true
+    P4: true
+  delete:
+    P1: true    # Always require approval for deletes
+    P2: true
+    P3: true
+    P4: true
+  write:
+    P1: false
+    P2: false
+    P3: false
+    P4: false
+
+# --- Severity-to-Priority Mapping (CVSS-based) ---
+severity_mapping:
+  - label: "Critical"
+    min_cvss: 9.0
+    max_cvss: 10.0
+    priority: "P1"
+  - label: "High"
+    min_cvss: 7.0
+    max_cvss: 8.9
+    priority: "P2"
+  - label: "Medium"
+    min_cvss: 4.0
+    max_cvss: 6.9
+    priority: "P3"
+  - label: "Low"
+    min_cvss: 0.0
+    max_cvss: 3.9
+    priority: "P4"
+
+# --- Escalation Rules ---
+escalation_rules:
+  P1:
+    channels: ["slack_urgent", "phone"]
+    initial_timeout_minutes: 0       # Immediate
+    auto_escalate_after_minutes: 10
+    max_escalations: 5
+  P2:
+    channels: ["slack_ops", "email"]
+    initial_timeout_minutes: 0
+    auto_escalate_after_minutes: 15
+    max_escalations: 3
+  P3:
+    channels: ["slack_ops"]
+    initial_timeout_minutes: 0
+    auto_escalate_after_minutes: 60
+    max_escalations: 2
+  P4:
+    channels: ["weekly_digest"]
+    initial_timeout_minutes: 0
+    auto_escalate_after_minutes: 10080  # 7 days
+    max_escalations: 1
+
+# --- Rate Limiting ---
+# Maximum agent actions per hour per tenant
+rate_limits:
+  default: 100
+  deploy: 10
+  delete: 5
+  rollback: 20
+
+# --- Agent Permissions ---
+# Which agents can perform which action types
+agent_permissions:
+  orchestrator: ["read", "notify", "escalate"]
+  ticket_logger: ["read", "write"]
+  categorizer: ["read"]
+  priority_assessor: ["read"]
+  corrective: ["read", "write"]
+  adaptive: ["read", "write"]
+  perfective: ["read", "write", "notify"]
+  preventive: ["read", "write"]
+  impact_analyst: ["read"]
+  verification: ["read"]
+  regression_tester: ["read"]
+  rollback: ["read", "rollback"]
+  patch_bundler: ["read", "write"]
+  staging_tester: ["read", "write", "deploy"]
+  deployment: ["read", "deploy", "rollback"]
+  changelog_writer: ["read", "write"]
+  sla_tracker: ["read"]
+  rca_compiler: ["read", "write"]
+  backlog_manager: ["read", "write"]
+  report_generator: ["read", "write"]
+  health: ["read", "notify"]
+  security_guardian: ["read", "write", "notify", "escalate"]
+  financial_sentry: ["read", "notify"]
+  logbook: ["read", "write"]
+  intake: ["read", "write", "notify"]
